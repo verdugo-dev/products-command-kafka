@@ -4,7 +4,10 @@ import org.springframework.stereotype.Service;
 
 import com.course.products_command.entities.Product;
 import com.course.products_command.models.dto.ProductDto;
+import com.course.products_command.models.mapper.Mappers;
 import com.course.products_command.repositories.ProductRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -16,10 +19,10 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public ProductDto create(ProductDto dto) {
-        Product product = new Product(dto.name(), dto.price());
-        Product productNew = productRepository.save(product);
-        return new ProductDto(productNew.getId(), productNew.getName(), productNew.getPrice());
+        Product productNew = productRepository.save(Mappers.toEntity(dto));
+        return Mappers.toDto(productNew);
     }
 
 }
